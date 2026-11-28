@@ -2401,6 +2401,60 @@ main()
 
 {% cimg src=max_and_mocha_thinking.jpg w=85% alt="🤔" %}
 
+# 2026/11/19 - [The 2022 ICPC Asia Taoyuan Regional Programming Contest](https://qoj.ac/contest/1124)
+
+*WIP*
+
+# 2026/11/22 - [The 2024 ICPC Asia Jakarta Onsite Regional Contest](https://qoj.ac/contest/1992/)
+
+*WIP*
+
+# 2026/11/26 - [The 2023 ICPC Asia Jakarta Onsite Regional Contest](https://qoj.ac/contest/1992/)
+
+*WIP*
+
+# 2026/11/27~12/2 - The 2026 ICPC Asia Jakarta Onsite Regional Contest
+
+## 搭飛機
+
+機票 (前情提要)
+機場接送
+桃園機場 (麵包, USD, 鋼琴)
+飛機
+  恐龍
+  飛機餐
+  動漫 - 愚者之夜
+  Wi-Fi (?)
+雅加達機場 (visa)
+高速公路
+
+宿舍 (便利商店 貓?)
+pizza hut
+
+## 模板
+
+七舍 (前情提要)
+走去 Fotocopy Mercury
+走去全家
+Whatsapp 影印店 + Gosend
+
+## 報到、開幕、練習賽
+
+早餐麵包
+早上 報到 拍照 開幕式(dual abc)
+午餐好ㄘ
+練習賽環境:
+Ubuntu gnome
+no extension vs code
+C++ 3e8
+PyPy3 1e8
+
+## KFC
+
+恐怖小屁孩令人精神耗弱
+KFC
+不好吃的麵包
+
 <!-- 
 - pA：
 - pB：

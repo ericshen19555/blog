@@ -1273,7 +1273,7 @@ main()
 
 ### [Factory Machines](https://cses.fi/problemset/task/1620)
 
-經典對答案二分搜，Python 的 `bisect` 可以對所有 `Sequence` 泛型進行二分搜，即所有有 `__getitem__` 與 `__len__` member function 的型別，只是 `bisect(key=...)` 這個 parameter 在較新版本才出現，使用時須要注意版本問題。
+經典對答案二分搜，Python 的 `bisect` 可以對所有 `Sequence` 泛型進行二分搜，即所有有 `__getitem__` 與 `__len__` member function 的型別，只是 `bisect(key=...)` 這個 parameter 在較新版本才出現，使用時需要注意版本問題。
 
 ```python
 def main():
