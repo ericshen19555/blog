@@ -24,8 +24,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (popup.open) return;
     // Invalidates pending cleanup if the dialog is reopened during its exit transition.
     popupStateVersion += 1;
+    const root = document.documentElement;
+    const hadScrollbar = window.innerWidth > root.clientWidth;
     popup.showModal();
-    document.documentElement.classList.add('search-open');
+    root.classList.toggle('search-has-scrollbar', hadScrollbar);
+    root.classList.add('search-open');
     input.focus();
     if (!localSearch.isfetched) {
       localSearch.fetchData();
@@ -41,7 +44,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const exitTransitions = popup.getAnimations({ subtree: true });
     Promise.all(exitTransitions.map(animation => animation.finished.catch(() => {}))).then(() => {
       if (closeVersion === popupStateVersion && !popup.open) {
-        document.documentElement.classList.remove('search-open');
+        document.documentElement.classList.remove('search-open', 'search-has-scrollbar');
       }
     });
 
