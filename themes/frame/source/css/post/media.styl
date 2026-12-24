@@ -20,13 +20,19 @@ img
 
     .cimg-preview
         z-index 1
-        filter blur(3px)
-        transition filter 500ms ease, opacity 500ms ease, visibility 0s linear 500ms
+        visibility hidden
+        object-fit fill
+        // filter blur(0px)
+        transition filter 500ms ease, opacity 500ms ease
+
+        &.is-thumbhash-ready
+            visibility visible
 
     &.has-full-image .cimg-preview
         filter blur(0)
         opacity 0
         visibility hidden
+        transition filter 500ms ease, opacity 500ms ease, visibility 0s linear 500ms
 
     .cimg-full
         z-index 2

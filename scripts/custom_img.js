@@ -1,6 +1,6 @@
-const path = require('node:path');
 const sharp = require('sharp');
 const { url_for } = require('hexo-util');
+const { getThumbHash } = require('./thumbhash');
 
 function escapeAttribute(value) {
   return String(value)
@@ -64,15 +64,12 @@ hexo.extend.tag.register('cimg', async function(args) {
   const displayWidth = isRotated ? dimensions.height : dimensions.width;
   const displayHeight = isRotated ? dimensions.width : dimensions.height;
   const imageUrl = url_for.call(hexo, asset.path);
-  const previewUrl = url_for.call(
-    hexo,
-    path.posix.join(path.posix.dirname(asset.path), `${src}.preview.webp`)
-  );
+  const thumbHash = await getThumbHash(asset.source);
   const ratio = displayWidth && displayHeight
     ? `${displayWidth} / ${displayHeight}`
     : 'auto';
   const safeAlt = escapeAttribute(alt);
 
   const animate = animation === '0' ? '0' : '1';
-  return `<span class="cimg" title="${safeAlt}" style="width:${escapeAttribute(width)};aspect-ratio:${ratio};margin-top:${escapeAttribute(marginTop)}" data-image-alt="${safeAlt}" data-image-animation="${animate}"><img class="cimg-preview" src="${previewUrl}" alt="${safeAlt}" title="${safeAlt}" loading="lazy" decoding="async" width="${displayWidth || ''}" height="${displayHeight || ''}"><img class="cimg-full" data-src="${imageUrl}" alt="" title="${safeAlt}" aria-hidden="true" decoding="async" width="${displayWidth || ''}" height="${displayHeight || ''}"></span>`;
+  return `<span class="cimg" title="${safeAlt}" style="width:${escapeAttribute(width)};aspect-ratio:${ratio};margin-top:${escapeAttribute(marginTop)}" data-image-alt="${safeAlt}" data-image-animation="${animate}"><img class="cimg-preview" data-thumbhash="${thumbHash}" alt="${safeAlt}" title="${safeAlt}" decoding="async" width="${displayWidth || ''}" height="${displayHeight || ''}"><img class="cimg-full" data-src="${imageUrl}" alt="" title="${safeAlt}" aria-hidden="true" decoding="async" width="${displayWidth || ''}" height="${displayHeight || ''}"></span>`;
 }, { async: true });
