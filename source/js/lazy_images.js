@@ -6,10 +6,19 @@ import { thumbHashToRGBA } from './thumbhash.js';
   const debug = debugEnabled && params.get('imageDebug') === '1';
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const images = document.querySelectorAll('.cimg');
+  const previewImages = [];
+  const thumbHashCache = new Map();
 
   function renderThumbHash(image) {
     const encodedHash = image.dataset.thumbhash;
     if (!encodedHash) return;
+
+    const cachedSource = thumbHashCache.get(encodedHash);
+    if (cachedSource) {
+      image.addEventListener('load', () => image.classList.add('is-thumbhash-ready'), { once: true });
+      image.src = cachedSource;
+      return;
+    }
 
     const hash = Uint8Array.from(atob(encodedHash), character => character.charCodeAt(0));
     const decoded = thumbHashToRGBA(hash);
@@ -24,7 +33,50 @@ import { thumbHashToRGBA } from './thumbhash.js';
       0
     );
     image.addEventListener('load', () => image.classList.add('is-thumbhash-ready'), { once: true });
-    image.src = canvas.toDataURL('image/png');
+    const source = canvas.toDataURL('image/png');
+    thumbHashCache.set(encodedHash, source);
+    image.src = source;
+  }
+
+  function distanceFromViewport(image) {
+    const rect = image.getBoundingClientRect();
+    if (rect.bottom < 0) return -rect.bottom;
+    if (rect.top > window.innerHeight) return rect.top - window.innerHeight;
+    return 0;
+  }
+
+  function schedulePreviewDecoding() {
+    if (previewImages.length === 0) return;
+
+    if (typeof window.requestIdleCallback === 'function') {
+      const queue = previewImages.slice().sort((a, b) => distanceFromViewport(a) - distanceFromViewport(b));
+      const decodeBatch = deadline => {
+        const batchLimit = deadline.didTimeout ? 4 : 16;
+        let decodedCount = 0;
+        while (queue.length && decodedCount < batchLimit &&
+          (deadline.didTimeout || decodedCount === 0 || deadline.timeRemaining() > 3)) {
+          renderThumbHash(queue.shift());
+          decodedCount++;
+        }
+        if (queue.length) window.requestIdleCallback(decodeBatch, { timeout: 100 });
+      };
+      window.requestIdleCallback(decodeBatch, { timeout: 100 });
+      return;
+    }
+
+    if ('IntersectionObserver' in window) {
+      const previewObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          previewObserver.unobserve(entry.target);
+          renderThumbHash(entry.target);
+        });
+      }, { rootMargin: '1000px 0px', threshold: 0 });
+      previewImages.forEach(image => previewObserver.observe(image));
+      return;
+    }
+
+    previewImages.forEach(renderThumbHash);
   }
 
   function loadFullImage(container) {
@@ -68,7 +120,7 @@ import { thumbHashToRGBA } from './thumbhash.js';
 
   images.forEach(container => {
     const preview = container.querySelector('.cimg-preview');
-    if (preview) renderThumbHash(preview);
+    if (preview) previewImages.push(preview);
 
     if (debug) {
       container.tabIndex = 0;
@@ -92,6 +144,8 @@ import { thumbHashToRGBA } from './thumbhash.js';
       });
     }
   });
+
+  schedulePreviewDecoding();
 
   if (debug) return;
   if (!('IntersectionObserver' in window)) {

@@ -46,26 +46,31 @@ export function thumbHashToRGBA(hash) {
   let ratio = thumbHashToApproximateAspectRatio(hash)
   let w = round(ratio > 1 ? 32 : 32 * ratio)
   let h = round(ratio > 1 ? 32 / ratio : 32)
-  let rgba = new Uint8Array(w * h * 4), fx = [], fy = []
+  let rgba = new Uint8Array(w * h * 4)
+  let fxStride = max(lx, hasAlpha ? 5 : 3)
+  let fyStride = max(ly, hasAlpha ? 5 : 3)
+  let fx = new Float64Array(w * fxStride)
+  let fy = new Float64Array(h * fyStride)
+  for (let x = 0; x < w; x++)
+    for (let cx = 0; cx < fxStride; cx++)
+      fx[x * fxStride + cx] = cos(PI / w * (x + 0.5) * cx)
+  for (let y = 0; y < h; y++)
+    for (let cy = 0; cy < fyStride; cy++)
+      fy[y * fyStride + cy] = cos(PI / h * (y + 0.5) * cy)
   for (let y = 0, i = 0; y < h; y++) {
     for (let x = 0; x < w; x++, i += 4) {
       let l = l_dc, p = p_dc, q = q_dc, a = a_dc
-
-      // Precompute the coefficients
-      for (let cx = 0, n = max(lx, hasAlpha ? 5 : 3); cx < n; cx++)
-        fx[cx] = cos(PI / w * (x + 0.5) * cx)
-      for (let cy = 0, n = max(ly, hasAlpha ? 5 : 3); cy < n; cy++)
-        fy[cy] = cos(PI / h * (y + 0.5) * cy)
+      let fxOffset = x * fxStride, fyOffset = y * fyStride
 
       // Decode L
       for (let cy = 0, j = 0; cy < ly; cy++)
-        for (let cx = cy ? 0 : 1, fy2 = fy[cy] * 2; cx * ly < lx * (ly - cy); cx++, j++)
-          l += l_ac[j] * fx[cx] * fy2
+        for (let cx = cy ? 0 : 1, fy2 = fy[fyOffset + cy] * 2; cx * ly < lx * (ly - cy); cx++, j++)
+          l += l_ac[j] * fx[fxOffset + cx] * fy2
 
       // Decode P and Q
       for (let cy = 0, j = 0; cy < 3; cy++) {
-        for (let cx = cy ? 0 : 1, fy2 = fy[cy] * 2; cx < 3 - cy; cx++, j++) {
-          let f = fx[cx] * fy2
+        for (let cx = cy ? 0 : 1, fy2 = fy[fyOffset + cy] * 2; cx < 3 - cy; cx++, j++) {
+          let f = fx[fxOffset + cx] * fy2
           p += p_ac[j] * f
           q += q_ac[j] * f
         }
@@ -74,8 +79,8 @@ export function thumbHashToRGBA(hash) {
       // Decode A
       if (hasAlpha)
         for (let cy = 0, j = 0; cy < 5; cy++)
-          for (let cx = cy ? 0 : 1, fy2 = fy[cy] * 2; cx < 5 - cy; cx++, j++)
-            a += a_ac[j] * fx[cx] * fy2
+          for (let cx = cy ? 0 : 1, fy2 = fy[fyOffset + cy] * 2; cx < 5 - cy; cx++, j++)
+            a += a_ac[j] * fx[fxOffset + cx] * fy2
 
       // Convert to RGB
       let b = l - 2 / 3 * p
