@@ -17,3 +17,16 @@ To adjust the original image's starting blur, change `filter blur(12px)` in `the
 To test on demand, run `npm run server` and add `?imageDebug=1`. Automatic original-image loading is paused; click an article image (or focus it and press Enter/Space) to load its original and play the same blur-to-clear animation. Debug controls are disabled in generated deploy builds.
 
 Set `animation=0` on an individual `{% cimg %}` tag to disable the preview-to-original transition. The original replaces the preview immediately after it loads. The default is `animation=1`, which keeps the blur-to-clear transition unless the device's reduced-motion preference is enabled; in that case, the original replaces the preview immediately without blur or transition.
+
+## Image lightbox
+
+Click a `{% cimg %}` image to open it. Use the mouse wheel to zoom around the pointer, drag to move, or use two fingers to zoom and one finger to move on touch screens. Press Escape or click outside the image to close it. Zoom ranges from `1x` to `8x`.
+
+Tune the keep-visible area and tooltip appearance in `themes/frame/source/css/partials/popup.styl` under `:root`:
+
+- `--cimg-lightbox-keep-width` and `--cimg-lightbox-keep-height`: maximum central area that the image must keep covering while panning. Its screen size scales down from `1x` to `8x` with zoom.
+- `--cimg-lightbox-tooltip-gap`: distance below the image's bottom edge.
+- `--cimg-lightbox-tooltip-color`, `--cimg-lightbox-tooltip-size`, and `--cimg-lightbox-tooltip-weight`: tooltip text appearance.
+- `--cimg-lightbox-tooltip-duration`, `--cimg-lightbox-tooltip-offset`, and `--cimg-lightbox-tooltip-scale`: tooltip entrance and exit animation.
+
+Tune zoom range, wheel sensitivity, and the keep-area fallback ratios in the `settings` object at the top of `source/js/cimg_lightbox.js`.

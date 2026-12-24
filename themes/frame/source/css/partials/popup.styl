@@ -1,0 +1,51 @@
+:root
+    --cimg-lightbox-keep-width: 25vw
+    --cimg-lightbox-keep-height: 25vh
+    --cimg-lightbox-tooltip-gap: 28px
+    --cimg-lightbox-tooltip-color: #acacac
+    --cimg-lightbox-tooltip-size: clamp(2rem, 4vw, 3rem)
+    --cimg-lightbox-tooltip-weight: 700
+    --cimg-lightbox-tooltip-duration: 260ms
+    --cimg-lightbox-tooltip-offset: 20px
+    --cimg-lightbox-tooltip-scale: 0.82
+
+.popup-modal
+    position fixed
+    inset 0
+    width 100vw
+    height 100vh
+    max-width none
+    max-height none
+    margin 0
+    padding 0
+    border 0
+    background transparent
+    overflow hidden
+    // Keep the dialog in the top layer until its close transition is finished.
+    transition display 200ms allow-discrete, overlay 200ms allow-discrete
+
+    &::backdrop
+        background rgba(0, 0, 0, 0.2)
+        backdrop-filter blur(0)
+        opacity 0
+        transition opacity 200ms ease, backdrop-filter 200ms ease, display 200ms allow-discrete
+
+    &[open]::backdrop
+        backdrop-filter blur(6px)
+        opacity 1
+
+@starting-style
+    .popup-modal[open]::backdrop
+        backdrop-filter blur(0)
+        opacity 0
+
+html.modal-open
+    overflow hidden
+
+html.modal-has-scrollbar
+    scrollbar-gutter stable
+
+@media (prefers-reduced-motion: reduce)
+    .popup-modal
+    .popup-modal::backdrop
+        transition none

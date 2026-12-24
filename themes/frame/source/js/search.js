@@ -6,7 +6,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const container = document.querySelector('.search-result-container');
   const popup = document.querySelector('.search-popup');
   const searchButton = document.querySelector('.search-btn');
-  let popupStateVersion = 0;
 
   const localSearch = new LocalSearch({
     path             : searchConfig.path,
@@ -22,13 +21,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function openSearchPopup() {
     if (popup.open) return;
-    // Invalidates pending cleanup if the dialog is reopened during its exit transition.
-    popupStateVersion += 1;
-    const root = document.documentElement;
-    const hadScrollbar = window.innerWidth > root.clientWidth;
-    popup.showModal();
-    root.classList.toggle('search-has-scrollbar', hadScrollbar);
-    root.classList.add('search-open');
+    window.ModalLayer.open(popup);
     input.focus();
     if (!localSearch.isfetched) {
       localSearch.fetchData();
@@ -37,16 +30,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function closeSearchPopup() {
     if (!popup.open) return;
-    const closeVersion = ++popupStateVersion;
-    popup.close();
-
-    // Keep the viewport width stable until the exit transition finishes.
-    const exitTransitions = popup.getAnimations({ subtree: true });
-    Promise.all(exitTransitions.map(animation => animation.finished.catch(() => {}))).then(() => {
-      if (closeVersion === popupStateVersion && !popup.open) {
-        document.documentElement.classList.remove('search-open', 'search-has-scrollbar');
-      }
-    });
+    window.ModalLayer.close(popup);
 
     // refresh search box
     input.value = '';
