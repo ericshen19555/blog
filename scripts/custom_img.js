@@ -1,6 +1,7 @@
 const sharp = require('sharp');
 const { url_for } = require('hexo-util');
-const { getThumbHash } = require('./thumbhash');
+const createThumbHashCache = require('./thumbhash');
+const { getThumbHash } = createThumbHashCache(hexo);
 
 function escapeAttribute(value) {
   return String(value)
@@ -64,7 +65,7 @@ hexo.extend.tag.register('cimg', async function(args) {
   const displayWidth = isRotated ? dimensions.height : dimensions.width;
   const displayHeight = isRotated ? dimensions.width : dimensions.height;
   const imageUrl = url_for.call(hexo, asset.path);
-  const thumbHash = await getThumbHash(asset.source);
+  const thumbHash = await getThumbHash(asset.source, this.full_source);
   const ratio = displayWidth && displayHeight
     ? `${displayWidth} / ${displayHeight}`
     : 'auto';

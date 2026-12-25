@@ -2,7 +2,7 @@
 
 Each `{% cimg %}` tag embeds a compact ThumbHash computed from its original image during Hexo rendering. The hash travels in the article HTML and is decoded in the browser into the same preview layer; no separate preview request is needed. The original image stays unchanged, and ordinary Markdown images do not use this behavior.
 
-ThumbHash input is rotated to its display orientation and resized to at most 100×100 pixels before encoding. Hashes are cached for the duration of a build or server generation. The image frame still uses the source image's oriented dimensions, so the preview and original occupy the same space while the original loads.
+ThumbHash input is rotated to its display orientation and resized to at most 100×100 pixels before encoding. Hashes are persisted in `.cache/thumbhash.json` and reused across Hexo restarts while the source image modification time and size remain unchanged. Hashes are generated on demand for `{% cimg %}` images, and cache updates are written after generation completes. The cache tracks which posts use each image so Hexo rerenders affected posts when an image changes, including while the local server is running. A cold or invalid cache triggers one full post render to populate those relationships. The image frame still uses the source image's oriented dimensions, so the preview and original occupy the same space while the original loads.
 
 ## Animation and debug mode
 

@@ -5,6 +5,7 @@ Thumbs.db
 db.json
 *.log
 node_modules/
+.cache/
 public/
 .deploy*/
 _multiconfig.yml
