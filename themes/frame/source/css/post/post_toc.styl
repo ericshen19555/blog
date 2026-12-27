@@ -174,14 +174,18 @@ body.has-post-toc.toc-is-pinned .wrapper
       border-radius 6px
       box-shadow 0 2px 8px $color-overlay
       transform translateY(var(--toc-rail-offset, 0px))
-      transition background .2s ease, border-color .2s ease, box-shadow .2s ease
+      transition opacity .15s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease
     .toc-rail-toggle
       width 40px
       height 40px
       padding 0
+  // Why: Hide until deferred JS measures .header bottom so initial paint never flashes over the header logo.
+  #floating-toc:not(.is-rail-ready) .post-toc-rail
+    opacity 0
+    pointer-events none
   #floating-toc.is-rail-animating
     .post-toc-rail
-      transition transform .3s linear, background .2s ease, border-color .2s ease, box-shadow .2s ease
+      transition transform .3s cubic-bezier(0.333, 0.667, 0.667, 1), opacity .15s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease
   #floating-toc .post-toc-panel.is-swipe-closing
     width 100%
     opacity 0

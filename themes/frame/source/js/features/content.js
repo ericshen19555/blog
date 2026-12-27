@@ -62,6 +62,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var headerBottom = Math.ceil(header.getBoundingClientRect().bottom);
     var offset = Math.max(0, headerBottom - 4);
     toc.style.setProperty('--toc-rail-offset', offset + 'px');
+    toc.classList.add('is-rail-ready');
   }
   function scheduleRailOffsetUpdate() {
     if (!isNarrow() || railRafId) return;
@@ -232,6 +233,11 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   window.addEventListener('scroll', scheduleRailOffsetUpdate, { passive: true });
   window.addEventListener('resize', scheduleRailOffsetUpdate, { passive: true });
+  window.addEventListener('load', scheduleRailOffsetUpdate, { passive: true });
+  window.addEventListener('pageshow', scheduleRailOffsetUpdate, { passive: true });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(scheduleRailOffsetUpdate);
+  }
   if (header && window.ResizeObserver) {
     new ResizeObserver(scheduleRailOffsetUpdate).observe(header);
   }
