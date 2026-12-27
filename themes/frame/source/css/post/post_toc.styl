@@ -98,7 +98,8 @@
   background transparent
   border none
   color $color-text-primary
-  cursor pointer
+  // Why: Wide mode opens on hover and ignores clicks on this button; only narrow mode is clickable.
+  cursor default
 
 .toc-rail-icon
   position relative
@@ -179,6 +180,7 @@ body.has-post-toc.toc-is-pinned .wrapper
       width 40px
       height 40px
       padding 0
+      cursor pointer
   // Why: Hide until deferred JS measures .header bottom so initial paint never flashes over the header logo.
   #floating-toc:not(.is-rail-ready) .post-toc-rail
     opacity 0
