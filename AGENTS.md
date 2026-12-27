@@ -4,9 +4,11 @@
 
 - **預設分段 Commit**：完成修改與驗證後，若沒有特別需要使用者先檢查的項目，直接依邏輯拆成乾淨的 Conventional Commits 提交（無需另行詢問；有需要使用者會手動 rebase）。
 - **修改前先查閱踩雷紀錄**：在修改任何與下方「已有紀錄的取捨與雷點」或對應 `docs/` 相關的 scope 之前，先閱讀相關紀錄與檔案內的 inline 註解，避免重踩已知的雷。
+- **新增或修改動畫先閱讀 Motion 原則**：凡新增或調整 UI 的 `transition` / `animation`，先閱讀 `docs/motion.md` 並一一配對 `themes/frame/source/css/motion.styl` 的 `--ease-*` 與 `--duration-*` token（裝飾性特效除外）。
 
 ## 相關文件 (Docs)
 
+- `docs/motion.md` — 全站動畫曲線與時長規範（新增動畫必讀）
 - `docs/image-loading.md` — 圖片載入與最佳化規範
 - `docs/text_fx.md` — 文字特效用法
 - `themes/frame/features/content/README.md` — Floating TOC 模組結構
