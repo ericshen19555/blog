@@ -17,7 +17,10 @@
   background $color-background
   border-right $line-third solid $color-text-fourth
   box-shadow 2px 0 12px $color-overlay
-  transition width .3s ease, opacity .2s ease
+  transition width .3s ease, opacity .2s ease, transform .2s ease
+
+.post-toc-panel.is-swiping
+  transition none
 
 .post-toc-header
   display flex
@@ -85,12 +88,38 @@
   border-right $line-third solid $color-text-fourth
   pointer-events auto
 
-.toc-rail-icon
-  display block
-  margin-top 12px
+.toc-rail-toggle
+  display flex
+  align-items center
+  justify-content center
+  width 100%
+  padding 12px 0
+  margin 0
+  background transparent
+  border none
   color $color-text-primary
-  font-size 18px
-  line-height 20px
+  cursor pointer
+
+.toc-rail-icon
+  position relative
+  display block
+  width 18px
+  height 14px
+
+.toc-icon-bar
+  position absolute
+  left 0
+  width 18px
+  height 2px
+  border-radius 1px
+  background currentColor
+  transition transform .25s ease, opacity .2s ease
+  &:nth-child(1)
+    top 0
+  &:nth-child(2)
+    top 6px
+  &:nth-child(3)
+    top 12px
 
 #floating-toc.is-open
   pointer-events auto
@@ -112,8 +141,58 @@ body.has-post-toc.toc-is-pinned .wrapper
     box-shadow 0 0 0 2px $color-overlay
 
 @media (max-width: 700px)
-  // Frame 在 700px 以下改用自己的窄版 layout；此時完全停用 content，避免兩套寬度邏輯互相影響。
   #floating-toc
-    display none
+    top 6px
+    right calc(6px + var(--scrollbar-compensation, 0px))
+    bottom 6px
+    left 6px
+    display flex
+    pointer-events none
+    .post-toc-panel
+      width 0
+      height 100%
+      opacity 0
+      border-right none
+      box-shadow none
+    .post-toc-header
+      min-height 52px
+      padding 14px 14px 14px 56px
+      box-sizing border-box
+      white-space nowrap
+    .toc-pin
+      display none
+    .post-toc-rail
+      position absolute
+      top 6px
+      left 8px
+      z-index 2
+      width 40px
+      height 40px
+      justify-content center
+      border $line-third solid $color-text-fourth
+      border-radius 6px
+      box-shadow 0 2px 8px $color-overlay
+      transition background .2s ease, border-color .2s ease, box-shadow .2s ease
+    .toc-rail-toggle
+      width 40px
+      height 40px
+      padding 0
+  #floating-toc.is-open
+    pointer-events auto
+    .post-toc-panel
+      width 100%
+      opacity 1
+    .post-toc-rail
+      background transparent
+      border-color transparent
+      box-shadow none
+    .toc-icon-bar
+      &:nth-child(1)
+        transform translateY(6px) rotate(45deg)
+      &:nth-child(2)
+        opacity 0
+        transform scaleX(0)
+      &:nth-child(3)
+        transform translateY(-6px) rotate(-45deg)
   body.has-post-toc .wrapper, body.has-post-toc.toc-is-pinned .wrapper
     margin-left 0
