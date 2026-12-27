@@ -1,19 +1,24 @@
 // Frame content feature module.
-// Change TOC_COLLAPSE_DELAY to tune delayed auto-collapse (milliseconds).
+// Wide-mode hover intent: 0-50ms silent, 50-150ms peek, 150ms open; collapse via CSS buffer hitbox or outside interaction.
 document.addEventListener('DOMContentLoaded', function () {
-  var TOC_COLLAPSE_DELAY = 250;
+  var TOC_PEEK_DELAY = 50;
+  var TOC_OPEN_DELAY = 150;
   var toc = document.getElementById('floating-toc');
   if (!toc) return;
 
   document.body.classList.add('has-post-toc');
   var panel = toc.querySelector('.post-toc-panel');
   var pin = toc.querySelector('.toc-pin');
+  var rail = toc.querySelector('.post-toc-rail');
   var toggleBtn = toc.querySelector('.toc-rail-toggle');
   var header = document.querySelector('.header');
   var entries = Array.prototype.slice.call(toc.querySelectorAll('.toc-entries a'));
   var narrowQuery = window.matchMedia('(max-width: 700px)');
   var savedPinned = false;
-  var collapseTimer;
+  var peekTimer;
+  var openTimer;
+  var openSettleTimer;
+  var onOpenSettleEnd = null;
   var swipeCloseTimer;
   var railAnimTimer;
   var railRafId = 0;
@@ -82,14 +87,46 @@ document.addEventListener('DOMContentLoaded', function () {
     window.clearTimeout(swipeCloseTimer);
     panel.classList.remove('is-swipe-closing');
   }
+  function clearOpenSettled() {
+    window.clearTimeout(openSettleTimer);
+    if (onOpenSettleEnd) {
+      panel.removeEventListener('transitionend', onOpenSettleEnd);
+      onOpenSettleEnd = null;
+    }
+    toc.classList.remove('is-open-settled');
+  }
+  function scheduleOpenSettled() {
+    clearOpenSettled();
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      toc.classList.add('is-open-settled');
+      return;
+    }
+    onOpenSettleEnd = function (ev) {
+      if (ev.target !== panel || ev.propertyName !== 'width') return;
+      clearOpenSettled();
+      if (!isNarrow() && toc.classList.contains('is-open')) {
+        toc.classList.add('is-open-settled');
+      }
+    };
+    panel.addEventListener('transitionend', onOpenSettleEnd);
+    openSettleTimer = window.setTimeout(function () {
+      clearOpenSettled();
+      if (!isNarrow() && toc.classList.contains('is-open')) {
+        toc.classList.add('is-open-settled');
+      }
+    }, 320);
+  }
   function openToc(open) {
+    cancelOpenIntent();
     var changed = toc.classList.contains('is-open') !== open;
+    if (!open) clearOpenSettled();
     if (changed && isNarrow()) {
       updateNarrowRailOffset();
       animateRailTransition();
     }
     if (open) clearSwipeClosing();
     toc.classList.toggle('is-open', open);
+    if (open && !isNarrow() && changed) scheduleOpenSettled();
     panel.setAttribute('aria-hidden', String(!open));
     if (toggleBtn) toggleBtn.setAttribute('aria-expanded', String(open));
     setMobileScrollLock(Boolean(open && isNarrow()));
@@ -101,9 +138,14 @@ document.addEventListener('DOMContentLoaded', function () {
     isHorizontalSwipe = null;
     isTrackingSwipe = false;
   }
-  function cancelCollapse() { window.clearTimeout(collapseTimer); }
+  function cancelOpenIntent() {
+    window.clearTimeout(peekTimer);
+    window.clearTimeout(openTimer);
+    toc.classList.remove('is-peeking');
+  }
   function syncViewportMode() {
-    cancelCollapse();
+    cancelOpenIntent();
+    clearOpenSettled();
     clearSwipeClosing();
     resetSwipeState();
     window.clearTimeout(railAnimTimer);
@@ -126,8 +168,23 @@ document.addEventListener('DOMContentLoaded', function () {
   });
   if (toggleBtn) {
     toggleBtn.addEventListener('click', function () {
-      if (!isNarrow()) return;
-      openToc(!toc.classList.contains('is-open'));
+      if (isNarrow()) {
+        openToc(!toc.classList.contains('is-open'));
+        return;
+      }
+      if (!toc.classList.contains('is-open')) {
+        openToc(true);
+      } else if (!toc.classList.contains('is-pinned')) {
+        openToc(false);
+      }
+    });
+  }
+  if (rail) {
+    rail.addEventListener('click', function (e) {
+      if (isNarrow() || (toggleBtn && toggleBtn.contains(e.target))) return;
+      if (!toc.classList.contains('is-open')) {
+        openToc(true);
+      }
     });
   }
   entries.forEach(function (link, index) {
@@ -149,16 +206,34 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   toc.addEventListener('mouseenter', function () {
     if (isNarrow()) return;
-    cancelCollapse();
-    if (!toc.classList.contains('is-open')) openToc(true);
+    if (toc.classList.contains('is-open')) return;
+    cancelOpenIntent();
+    peekTimer = window.setTimeout(function () {
+      if (!isNarrow() && !toc.classList.contains('is-open')) {
+        toc.classList.add('is-peeking');
+      }
+    }, TOC_PEEK_DELAY);
+    openTimer = window.setTimeout(function () {
+      if (!isNarrow()) openToc(true);
+    }, TOC_OPEN_DELAY);
   });
   toc.addEventListener('mouseleave', function () {
     if (isNarrow()) return;
+    cancelOpenIntent();
     if (toc.classList.contains('is-open') && !toc.classList.contains('is-pinned')) {
-      cancelCollapse();
-      collapseTimer = window.setTimeout(function () { openToc(false); }, TOC_COLLAPSE_DELAY);
+      openToc(false);
     }
   });
+  document.addEventListener('mousedown', function (e) {
+    if (!isNarrow() && toc.classList.contains('is-open') && !toc.classList.contains('is-pinned') && !panel.contains(e.target) && !(rail && rail.contains(e.target))) {
+      openToc(false);
+    }
+  });
+  document.addEventListener('wheel', function (e) {
+    if (!isNarrow() && toc.classList.contains('is-open') && !toc.classList.contains('is-pinned') && !panel.contains(e.target) && !(rail && rail.contains(e.target))) {
+      openToc(false);
+    }
+  }, { passive: true });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && isNarrow() && toc.classList.contains('is-open')) {
       openToc(false);

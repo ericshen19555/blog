@@ -1,5 +1,6 @@
 #floating-toc
   --toc-width 272px
+  --toc-hover-buffer 24px
   position fixed
   z-index var(--layer-toc)
   top 6px
@@ -17,7 +18,8 @@
   background $color-background
   border-right $line-third solid $color-text-fourth
   box-shadow 2px 0 12px $color-overlay
-  transition width var(--duration-slow) var(--ease-enter), opacity var(--duration-exit) var(--ease-micro), transform var(--duration-base) var(--ease-enter)
+  // Why: Shorter exit with --ease-move gives zero startup lag and lands the rail smoothly at the viewport edge.
+  transition width var(--duration-exit) var(--ease-move), opacity var(--duration-fast) var(--ease-micro), transform var(--duration-base) var(--ease-enter)
 
 .post-toc-panel.is-swiping
   transition none
@@ -98,8 +100,8 @@
   background transparent
   border none
   color $color-text-primary
-  // Why: Wide mode opens on hover and ignores clicks on this button; only narrow mode is clickable.
-  cursor default
+  // Why: Wide mode clicks skip the hover delay (or close when unpinned); disabled while pinned.
+  cursor pointer
 
 .toc-rail-icon
   position relative
@@ -122,11 +124,34 @@
   &:nth-child(3)
     top 12px
 
+#floating-toc.is-peeking
+  // Why: Strict hitbox containment — peeking pushes .post-toc-rail right by 0.25rem;
+  // without pointer-events auto on the container, a cursor in the leftmost 0.25rem falls
+  // into a dead zone and triggers a mouseleave/mouseenter jitter loop.
+  pointer-events auto
+  .post-toc-panel
+    width 0.25rem
+    opacity 1
+    transition width var(--duration-fast) var(--ease-enter), opacity var(--duration-fast) var(--ease-micro), transform var(--duration-base) var(--ease-enter)
+
 #floating-toc.is-open
   pointer-events auto
   .post-toc-panel
     width var(--toc-width)
     opacity 1
+    transition width var(--duration-slow) var(--ease-enter), opacity var(--duration-exit) var(--ease-micro), transform var(--duration-base) var(--ease-enter)
+
+// Why: Activate the expanded hover buffer only after the open transition settles so
+// the hitbox matches visual bounds during animation and protects resting edges once open.
+#floating-toc.is-open.is-open-settled:not(.is-pinned)::after
+  content ""
+  position absolute
+  top -6px
+  right calc(var(--toc-hover-buffer) * -1)
+  bottom -6px
+  left -6px
+  z-index -1
+  pointer-events auto
 
 body.has-post-toc .wrapper
   margin-left 48px
@@ -136,6 +161,8 @@ body.has-post-toc.toc-is-pinned .wrapper
   margin-left calc(var(--toc-width, 272px) + 48px)
 
 #floating-toc.is-pinned
+  .toc-rail-toggle
+    cursor default
   .toc-pin
     background $color-text-fourth
     border-color $color-code-highlight
@@ -211,5 +238,14 @@ body.has-post-toc.toc-is-pinned .wrapper
         transform scaleX(0)
       &:nth-child(3)
         transform translateY(-6px) rotate(-45deg)
+  #floating-toc.is-open.is-open-settled:not(.is-pinned)::after
+    content none
   body.has-post-toc .wrapper, body.has-post-toc.toc-is-pinned .wrapper
     margin-left 0
+
+@media (prefers-reduced-motion: reduce)
+  #floating-toc .post-toc-panel,
+  #floating-toc .post-toc-rail,
+  #floating-toc .toc-icon-bar,
+  body.has-post-toc .wrapper
+    transition none
