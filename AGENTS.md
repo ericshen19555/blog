@@ -19,5 +19,5 @@
 > 詳細說明已移至 `docs/pitfalls.md`；新增條目請寫入 `docs/pitfalls.md` 並在此維護極簡索引。
 
 - **版面與圖層**：全螢幕覆蓋層鎖捲軸與 `--scrollbar-compensation`；`.mask-border::before` 4px 外框與 `6px` 內縮契約（見 `docs/pitfalls.md#版面與圖層-layout--layering`）。
-- **互動與響應式狀態**：`defer` JS 定位元件的首次繪製錯位；hover 變形時的 hitbox 嚴格包含（防來回抖動）；跨斷點／條件式互動的 `cursor` 狀態不對稱（見 `docs/pitfalls.md#互動與響應式狀態-interaction--responsive-states`）。
+- **互動與響應式狀態**：`defer` JS 定位元件的首次繪製錯位；hover 變形時的 hitbox 嚴格包含（防來回抖動）；跨斷點／條件式互動的 `cursor` 狀態不對稱；條件式狀態守衛以 `:where(...)` 維持零權重（防蓋過 `:active`）（見 `docs/pitfalls.md#互動與響應式狀態-interaction--responsive-states`）。
 - **建置與工具鏈**：Stylus `@import` 增量快取，驗證 CSS 需 `npm run clean && npm run build`（見 `docs/pitfalls.md#建置與工具鏈-build--tooling`）。

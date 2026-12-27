@@ -33,6 +33,12 @@
 - 當同一個元件（例如 `<button class="toc-rail-toggle">`）僅在特定視窗斷點或狀態下可點擊（例如窄版與未 pinned 的寬版可點擊展開／收合，而 pinned 的寬版忽略 click），不要將 `cursor: pointer` 無條件套用在不具點擊互動的狀態。
 - 應在非互動狀態（如 `#floating-toc.is-pinned .toc-rail-toggle`）顯式指定 `cursor: default`，並將 `cursor: pointer` 嚴格限定在可互動的斷點或狀態 selector 內，確保視覺提示（affordance）與實際行為一致。
 
+### 條件式狀態守衛（`:not(...)`）的權重污染
+
+- **原則**：在 `:hover` 等互動偽類上附加排除守衛（如 `:not(.is-hover-locked)`、`:not(.is-pinned)`）時，一律以零權重的 `:where(...)` 包裹（如 `&:hover:where(:not(.is-hover-locked))`），確保互動偽類維持同權重並依 LVHA（`:hover` → `:active`）順序覆蓋。
+- **踩雷機制**：`:not(...)` 會將內部 selector 計入 specificity，導致 `:hover` 權重高於同層 `:active`／`:focus-visible`；當游標同時處於 `:hover` 與 `:active` 時，按下回饋會被 `:hover` 蓋掉。
+- **驗證習慣**：新增狀態鎖或條件守衛時，需測試跨狀態連續路徑（如 `切換狀態 → 離開 → 重新 hover → active 按住`），避免只測單一狀態而漏掉重疊偽類衝突。
+
 ## 建置與工具鏈 (Build & Tooling)
 
 ### Stylus `@import` 建置快取
