@@ -275,4 +275,10 @@
     zoom = oldScale;
     scheduleRender();
   });
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      if (dialog.open && image.naturalWidth) fitImage();
+    });
+  }
 })();

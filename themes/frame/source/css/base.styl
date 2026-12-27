@@ -1,3 +1,7 @@
+:root
+  --font-main 'JetBrains Mono NL', 'JetBrains Mono', 'Noto Sans Mono', 'DejaVu Sans Mono', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans CJK TC', ui-monospace, monospace
+  --font-code 'JetBrains Mono NL', 'JetBrains Mono', 'Noto Sans Mono', 'DejaVu Sans Mono', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans CJK TC', ui-monospace, monospace
+
 div
   display block
   padding 0
@@ -14,6 +18,8 @@ ul
 // GLOBAL SCROLLBAR
 // All scrollable surfaces, including content and code blocks, follow the active color mode.
 html
+  font-family var(--font-main)
+  font-variant-ligatures none
   scrollbar-color $color-text-secondary $color-background
   scrollbar-width auto
 
