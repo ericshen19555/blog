@@ -111,3 +111,7 @@ search:
   field: post
   content: true
   format: striptags
+
+# Markdown
+markdown_it_plus:
+  typographer: false
