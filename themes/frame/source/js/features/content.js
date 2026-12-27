@@ -21,20 +21,21 @@ document.addEventListener('DOMContentLoaded', function () {
   function setActive(index) {
     entries.forEach(function (item, i) { item.classList.toggle('toc-active', i === index); });
   }
+  function setPinned(pinned) {
+    toc.classList.toggle('is-pinned', pinned);
+    document.body.classList.toggle('toc-is-pinned', pinned);
+    pin.setAttribute('aria-pressed', String(pinned));
+  }
   function openToc(open) {
     toc.classList.toggle('is-open', open);
-    document.body.classList.toggle('toc-is-open', open);
-    if (!open) document.body.classList.remove('toc-is-pinned');
+    if (!open) setPinned(false);
     panel.setAttribute('aria-hidden', String(!open));
   }
   function cancelCollapse() { window.clearTimeout(collapseTimer); }
 
   pin.setAttribute('aria-pressed', 'false');
   pin.addEventListener('click', function () {
-    var pinned = !toc.classList.contains('is-pinned');
-    toc.classList.toggle('is-pinned', pinned);
-    document.body.classList.toggle('toc-is-pinned', pinned);
-    pin.setAttribute('aria-pressed', String(pinned));
+    setPinned(!toc.classList.contains('is-pinned'));
   });
   entries.forEach(function (link, index) {
     link.addEventListener('click', function () { setActive(index); });

@@ -31,6 +31,8 @@
 
 .toc-pin
   cursor pointer
+  padding 5px
+  font-size 14px
   color $color-text-primary
   background transparent
   border 1px solid transparent
@@ -39,10 +41,6 @@
   &:hover, &:focus-visible
     background $color-text-fourth
     border-color $color-text-third
-
-.toc-pin
-  padding 5px
-  font-size 14px
 
 .post-toc-scroll
   height calc(100% - 52px)
@@ -75,8 +73,6 @@
       font-weight $font-weight-semibold
       background $color-text-fourth
       border-left-color $color-code-highlight
-  ul
-    margin-left 8px
   ol, ul
     list-style none
 
@@ -119,5 +115,5 @@ body.has-post-toc.toc-is-pinned .wrapper
   // Frame 在 700px 以下改用自己的窄版 layout；此時完全停用 content，避免兩套寬度邏輯互相影響。
   #floating-toc
     display none
-  body.has-post-toc .wrapper, body.has-post-toc.toc-is-open .wrapper, body.has-post-toc.toc-is-pinned .wrapper
+  body.has-post-toc .wrapper, body.has-post-toc.toc-is-pinned .wrapper
     margin-left 0
