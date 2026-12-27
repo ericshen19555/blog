@@ -9,11 +9,14 @@ document.addEventListener('DOMContentLoaded', function () {
   var panel = toc.querySelector('.post-toc-panel');
   var pin = toc.querySelector('.toc-pin');
   var toggleBtn = toc.querySelector('.toc-rail-toggle');
+  var header = document.querySelector('.header');
   var entries = Array.prototype.slice.call(toc.querySelectorAll('.toc-entries a'));
   var narrowQuery = window.matchMedia('(max-width: 700px)');
   var savedPinned = false;
   var collapseTimer;
   var swipeCloseTimer;
+  var railAnimTimer;
+  var railRafId = 0;
   var swipeStartX = 0;
   var swipeStartY = 0;
   var swipeStartTime = 0;
@@ -51,11 +54,39 @@ document.addEventListener('DOMContentLoaded', function () {
       window.ModalLayer.unlockScroll('toc-mobile');
     }
   }
+  function updateNarrowRailOffset() {
+    if (!isNarrow() || !header) {
+      toc.style.removeProperty('--toc-rail-offset');
+      return;
+    }
+    var headerBottom = Math.ceil(header.getBoundingClientRect().bottom);
+    var offset = Math.max(0, headerBottom - 4);
+    toc.style.setProperty('--toc-rail-offset', offset + 'px');
+  }
+  function scheduleRailOffsetUpdate() {
+    if (!isNarrow() || railRafId) return;
+    railRafId = window.requestAnimationFrame(function () {
+      railRafId = 0;
+      updateNarrowRailOffset();
+    });
+  }
+  function animateRailTransition() {
+    toc.classList.add('is-rail-animating');
+    window.clearTimeout(railAnimTimer);
+    railAnimTimer = window.setTimeout(function () {
+      toc.classList.remove('is-rail-animating');
+    }, 320);
+  }
   function clearSwipeClosing() {
     window.clearTimeout(swipeCloseTimer);
     panel.classList.remove('is-swipe-closing');
   }
   function openToc(open) {
+    var changed = toc.classList.contains('is-open') !== open;
+    if (changed && isNarrow()) {
+      updateNarrowRailOffset();
+      animateRailTransition();
+    }
     if (open) clearSwipeClosing();
     toc.classList.toggle('is-open', open);
     panel.setAttribute('aria-hidden', String(!open));
@@ -74,6 +105,9 @@ document.addEventListener('DOMContentLoaded', function () {
     cancelCollapse();
     clearSwipeClosing();
     resetSwipeState();
+    window.clearTimeout(railAnimTimer);
+    toc.classList.remove('is-rail-animating');
+    updateNarrowRailOffset();
     if (isNarrow()) {
       applyPinnedVisual(false);
       openToc(false);
@@ -195,6 +229,11 @@ document.addEventListener('DOMContentLoaded', function () {
     narrowQuery.addEventListener('change', syncViewportMode);
   } else if (narrowQuery.addListener) {
     narrowQuery.addListener(syncViewportMode);
+  }
+  window.addEventListener('scroll', scheduleRailOffsetUpdate, { passive: true });
+  window.addEventListener('resize', scheduleRailOffsetUpdate, { passive: true });
+  if (header && window.ResizeObserver) {
+    new ResizeObserver(scheduleRailOffsetUpdate).observe(header);
   }
   syncViewportMode();
   setActive(0);

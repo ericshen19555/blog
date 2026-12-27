@@ -173,11 +173,15 @@ body.has-post-toc.toc-is-pinned .wrapper
       border $line-third solid $color-text-fourth
       border-radius 6px
       box-shadow 0 2px 8px $color-overlay
+      transform translateY(var(--toc-rail-offset, 0px))
       transition background .2s ease, border-color .2s ease, box-shadow .2s ease
     .toc-rail-toggle
       width 40px
       height 40px
       padding 0
+  #floating-toc.is-rail-animating
+    .post-toc-rail
+      transition transform .3s linear, background .2s ease, border-color .2s ease, box-shadow .2s ease
   #floating-toc .post-toc-panel.is-swipe-closing
     width 100%
     opacity 0
@@ -189,6 +193,7 @@ body.has-post-toc.toc-is-pinned .wrapper
       width 100%
       opacity 1
     .post-toc-rail
+      transform translateY(0)
       background transparent
       border-color transparent
       box-shadow none
