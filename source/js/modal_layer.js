@@ -1,21 +1,38 @@
 (function() {
   const activeDialogs = new Set();
+  const scrollLocks = new Set();
   const root = document.documentElement;
+
+  function lockScroll(key) {
+    if (scrollLocks.has(key)) return;
+    if (scrollLocks.size === 0) {
+      const scrollbarWidth = Math.max(0, window.innerWidth - root.clientWidth);
+      root.style.setProperty('--scrollbar-compensation', scrollbarWidth + 'px');
+      root.classList.add('is-scroll-locked');
+    }
+    scrollLocks.add(key);
+  }
+
+  function unlockScroll(key) {
+    if (!scrollLocks.delete(key)) return;
+    if (scrollLocks.size === 0) {
+      root.classList.remove('is-scroll-locked');
+      root.style.removeProperty('--scrollbar-compensation');
+    }
+  }
 
   function syncRootState() {
     const hasOpenDialog = [...activeDialogs].some(dialog => dialog.open);
     if (!hasOpenDialog && activeDialogs.size === 0) {
-      root.classList.remove('modal-open', 'modal-has-scrollbar');
+      unlockScroll('modal');
     }
   }
 
   function open(dialog) {
     if (dialog.open) return;
-    const hadScrollbar = root.classList.contains('modal-has-scrollbar') || window.innerWidth > root.clientWidth;
+    lockScroll('modal');
     activeDialogs.add(dialog);
     dialog.showModal();
-    root.classList.add('modal-open');
-    root.classList.toggle('modal-has-scrollbar', hadScrollbar);
   }
 
   function close(dialog) {
@@ -29,5 +46,5 @@
     });
   }
 
-  window.ModalLayer = { open, close };
+  window.ModalLayer = { open, close, lockScroll, unlockScroll };
 })();

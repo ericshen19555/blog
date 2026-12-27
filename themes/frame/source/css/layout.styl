@@ -1,13 +1,14 @@
 :root
   --layer-toc 20
   --layer-frame 30
+  --scrollbar-compensation 0px
 
 body
   margin 0
 
 .mask-border::before 
   content ''
-  width 100%
+  width calc(100% - var(--scrollbar-compensation, 0px))
   height 100vh
   border $line-primary $color-text-primary solid
   position fixed
@@ -25,3 +26,8 @@ body
   flex-grow 1
   padding 0
   margin 0
+
+html.is-scroll-locked
+  overflow hidden
+  body
+    padding-right var(--scrollbar-compensation, 0px)
