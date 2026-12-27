@@ -1,5 +1,5 @@
 .search-popup
-    transition display 200ms allow-discrete
+    transition display var(--duration-exit) allow-discrete
     
 .search-popup-overlay
     position absolute
@@ -18,7 +18,7 @@
     height 60%
     opacity 0
     transform translate(-50%, -50%) scale(.98)
-    transition width 260ms ease, height 260ms ease, opacity 200ms ease, transform 200ms ease
+    transition width var(--duration-base) var(--ease-move), height var(--duration-base) var(--ease-move), opacity var(--duration-exit) var(--ease-exit), transform var(--duration-exit) var(--ease-exit)
     border $line-secondary solid $color-text-primary
     overflow hidden
     display flex
@@ -27,6 +27,7 @@
 .search-popup[open] .search-popup-window
     opacity 1
     transform translate(-50%, -50%) scale(1)
+    transition width var(--duration-base) var(--ease-move), height var(--duration-base) var(--ease-move), opacity var(--duration-base) var(--ease-micro), transform var(--duration-base) var(--ease-enter)
 
 @starting-style
     .search-popup[open] .search-popup-window

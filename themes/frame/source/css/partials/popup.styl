@@ -22,17 +22,18 @@
     background transparent
     overflow hidden
     // Keep the dialog in the top layer until its close transition is finished.
-    transition display 200ms allow-discrete, overlay 200ms allow-discrete
+    transition display var(--duration-exit) allow-discrete, overlay var(--duration-exit) allow-discrete
 
     &::backdrop
         background rgba(0, 0, 0, 0.2)
         backdrop-filter blur(0)
         opacity 0
-        transition opacity 200ms ease, backdrop-filter 200ms ease, display 200ms allow-discrete
+        transition opacity var(--duration-exit) var(--ease-exit), backdrop-filter var(--duration-exit) var(--ease-micro), display var(--duration-exit) allow-discrete
 
     &[open]::backdrop
         backdrop-filter blur(6px)
         opacity 1
+        transition opacity var(--duration-base) var(--ease-micro), backdrop-filter var(--duration-base) var(--ease-micro), display var(--duration-exit) allow-discrete
 
 @starting-style
     .popup-modal[open]::backdrop

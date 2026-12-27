@@ -13,12 +13,13 @@
         overflow hidden
         opacity 0
         transform scale(.97)
-        transition opacity 200ms ease, transform 200ms ease
+        transition opacity var(--duration-exit) var(--ease-exit), transform var(--duration-exit) var(--ease-exit)
         touch-action none
 
     &[open] .cimg-lightbox-stage
         opacity 1
         transform scale(1)
+        transition opacity var(--duration-base) var(--ease-micro), transform var(--duration-base) var(--ease-enter)
 
     .cimg-lightbox-image
         position absolute
@@ -48,7 +49,7 @@
         line-height 1.45
         opacity 0
         transform translate(-50%, var(--cimg-lightbox-tooltip-offset)) scale(var(--cimg-lightbox-tooltip-scale))
-        transition opacity var(--cimg-lightbox-tooltip-duration) ease, transform var(--cimg-lightbox-tooltip-duration) ease
+        transition opacity var(--cimg-lightbox-tooltip-duration) var(--ease-micro), transform var(--cimg-lightbox-tooltip-duration) var(--ease-enter)
         pointer-events none
 
         &.is-visible

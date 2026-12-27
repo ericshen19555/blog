@@ -17,7 +17,7 @@
   background $color-background
   border-right $line-third solid $color-text-fourth
   box-shadow 2px 0 12px $color-overlay
-  transition width .3s ease, opacity .2s ease, transform .2s ease
+  transition width var(--duration-slow) var(--ease-enter), opacity var(--duration-exit) var(--ease-micro), transform var(--duration-base) var(--ease-enter)
 
 .post-toc-panel.is-swiping
   transition none
@@ -40,7 +40,7 @@
   background transparent
   border 1px solid transparent
   border-radius 3px
-  transition background .15s ease, border-color .15s ease, transform .15s ease
+  transition background var(--duration-fast) var(--ease-micro), border-color var(--duration-fast) var(--ease-micro), transform var(--duration-fast) var(--ease-enter)
   &:hover, &:focus-visible
     background $color-text-fourth
     border-color $color-text-third
@@ -67,7 +67,7 @@
     color $color-text-secondary
     font-size 14px
     line-height 20px
-    transition color .15s ease, background .15s ease, border-color .15s ease
+    transition color var(--duration-fast) var(--ease-micro), background var(--duration-fast) var(--ease-micro), border-color var(--duration-fast) var(--ease-micro)
     &:hover, &:focus-visible
       color $color-text-primary
       background $color-text-fourth
@@ -113,7 +113,7 @@
   height 2px
   border-radius 1px
   background currentColor
-  transition transform .25s ease, opacity .2s ease
+  transition transform var(--duration-base) var(--ease-move), opacity var(--duration-exit) var(--ease-micro)
   &:nth-child(1)
     top 0
   &:nth-child(2)
@@ -129,7 +129,7 @@
 
 body.has-post-toc .wrapper
   margin-left 48px
-  transition margin-left .3s ease
+  transition margin-left var(--duration-slow) var(--ease-move)
 
 body.has-post-toc.toc-is-pinned .wrapper
   margin-left calc(var(--toc-width, 272px) + 48px)
@@ -174,7 +174,7 @@ body.has-post-toc.toc-is-pinned .wrapper
       border-radius 6px
       box-shadow 0 2px 8px $color-overlay
       transform translateY(var(--toc-rail-offset, 0px))
-      transition opacity .15s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease
+      transition opacity var(--duration-fast) var(--ease-micro), background var(--duration-exit) var(--ease-micro), border-color var(--duration-exit) var(--ease-micro), box-shadow var(--duration-exit) var(--ease-micro)
     .toc-rail-toggle
       width 40px
       height 40px
@@ -185,12 +185,12 @@ body.has-post-toc.toc-is-pinned .wrapper
     pointer-events none
   #floating-toc.is-rail-animating
     .post-toc-rail
-      transition transform .3s cubic-bezier(0.16, 1, 0.3, 1), opacity .15s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease
+      transition transform var(--duration-slow) var(--ease-enter), opacity var(--duration-fast) var(--ease-micro), background var(--duration-exit) var(--ease-micro), border-color var(--duration-exit) var(--ease-micro), box-shadow var(--duration-exit) var(--ease-micro)
   #floating-toc .post-toc-panel.is-swipe-closing
     width 100%
     opacity 0
     transform translateX(-100%)
-    transition transform .22s ease-out, opacity .2s ease
+    transition transform var(--duration-base) var(--ease-enter), opacity var(--duration-exit) var(--ease-micro)
   #floating-toc.is-open
     pointer-events auto
     .post-toc-panel
