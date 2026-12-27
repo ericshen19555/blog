@@ -22,10 +22,16 @@
 - 依賴 `defer` JS 量測 DOM（如 `.header` 高度）決定位置的 `fixed` 元件，在 `DOMContentLoaded`、字型載入或瀏覽器捲動還原完成前，會先以 CSS fallback 繪製而錯位（例如浮動按鈕先蓋到 logo 再跳下來）。
 - 應以 CSS 預設隱藏（如 `:not(.is-rail-ready)`）待初次量測完成後顯示，並監聽 `load`、`pageshow`、`document.fonts.ready` 與 `ResizeObserver` 補同步。
 
+### Hover 改變幾何尺寸時的 Hitbox 嚴格包含（防來回抖動）
+
+- **不變量**：任何由 `hover` / `mouseenter` 觸發的位移、探頭（peek）或展開，新狀態的可互動區域（`pointer-events: auto`）必須嚴格包含舊狀態的觸發區域。
+- **踩雷機制**：若容器預設 `pointer-events: none` 而僅子元素（如 `.post-toc-rail`）可互動，探頭或展開將子元素推離原位時，原游標位置會落入死區，引發 `mouseleave` → 縮回 → `mouseenter` 無限抖動。
+- **解法**：過渡／中間狀態（如 `#floating-toc.is-peeking`）即需開啟 `pointer-events: auto` 涵蓋整個新舊聯集；展開後以透明緩衝 hitbox（如 `#floating-toc.is-open:not(.is-pinned)::after`）包覆面板與邊框縫隙，防止邊緣誤收合。
+
 ### 跨斷點／條件式互動的 `cursor` 狀態不對稱
 
-- 當同一個元件（例如 `<button class="toc-rail-toggle">`）僅在特定視窗斷點或狀態下可點擊（窄版 `@media (max-width: 700px)` 為點擊展開按鈕；寬版改為 hover 展開並忽略 click），不要將 `cursor: pointer` 無條件寫在共用 base style。
-- 應在非互動的 base 狀態顯式指定 `cursor: default`，並將 `cursor: pointer` 嚴格限定在對應的 media query 或互動狀態 selector 內，確保視覺提示（affordance）與實際行為一致。
+- 當同一個元件（例如 `<button class="toc-rail-toggle">`）僅在特定視窗斷點或狀態下可點擊（例如窄版與未 pinned 的寬版可點擊展開／收合，而 pinned 的寬版忽略 click），不要將 `cursor: pointer` 無條件套用在不具點擊互動的狀態。
+- 應在非互動狀態（如 `#floating-toc.is-pinned .toc-rail-toggle`）顯式指定 `cursor: default`，並將 `cursor: pointer` 嚴格限定在可互動的斷點或狀態 selector 內，確保視覺提示（affordance）與實際行為一致。
 
 ## 建置與工具鏈 (Build & Tooling)
 
