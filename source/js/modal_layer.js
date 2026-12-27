@@ -3,6 +3,8 @@
   const scrollLocks = new Set();
   const root = document.documentElement;
 
+  // Why: Centralize scroll locking so classic scrollbars disappearing under html { overflow: hidden }
+  // won't shift position: fixed UI (e.g. .mask-border::before); scrollbar-gutter: stable did not prevent that shift.
   function lockScroll(key) {
     if (scrollLocks.has(key)) return;
     if (scrollLocks.size === 0) {

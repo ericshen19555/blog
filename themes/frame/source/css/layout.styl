@@ -8,6 +8,7 @@ body
 
 .mask-border::before 
   content ''
+  // Why: Subtract locked scrollbar width so the fixed right border stays aligned instead of shifting right.
   width calc(100% - var(--scrollbar-compensation, 0px))
   height 100vh
   border $line-primary $color-text-primary solid
@@ -27,6 +28,7 @@ body
   padding 0
   margin 0
 
+// Why: Compensate body alongside the fixed frame border while scroll is locked (via ModalLayer.lockScroll).
 html.is-scroll-locked
   overflow hidden
   body

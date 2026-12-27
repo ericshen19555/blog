@@ -143,6 +143,7 @@ body.has-post-toc.toc-is-pinned .wrapper
 @media (max-width: 700px)
   #floating-toc
     top 6px
+    // Why: Keep the fullscreen TOC aligned inside .mask-border::before while scroll is locked.
     right calc(6px + var(--scrollbar-compensation, 0px))
     bottom 6px
     left 6px
