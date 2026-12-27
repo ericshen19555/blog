@@ -13,6 +13,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var narrowQuery = window.matchMedia('(max-width: 700px)');
   var savedPinned = false;
   var collapseTimer;
+  var swipeCloseTimer;
   var swipeStartX = 0;
   var swipeStartY = 0;
   var swipeStartTime = 0;
@@ -50,7 +51,12 @@ document.addEventListener('DOMContentLoaded', function () {
       window.ModalLayer.unlockScroll('toc-mobile');
     }
   }
+  function clearSwipeClosing() {
+    window.clearTimeout(swipeCloseTimer);
+    panel.classList.remove('is-swipe-closing');
+  }
   function openToc(open) {
+    if (open) clearSwipeClosing();
     toc.classList.toggle('is-open', open);
     panel.setAttribute('aria-hidden', String(!open));
     if (toggleBtn) toggleBtn.setAttribute('aria-expanded', String(open));
@@ -66,6 +72,7 @@ document.addEventListener('DOMContentLoaded', function () {
   function cancelCollapse() { window.clearTimeout(collapseTimer); }
   function syncViewportMode() {
     cancelCollapse();
+    clearSwipeClosing();
     resetSwipeState();
     if (isNarrow()) {
       applyPinnedVisual(false);
@@ -156,9 +163,28 @@ document.addEventListener('DOMContentLoaded', function () {
     var dx = swipeCurrentDx;
     var horizontal = isHorizontalSwipe === true;
     var velocity = Math.abs(dx) / Math.max(1, Date.now() - swipeStartTime);
-    resetSwipeState();
-    if (horizontal && (dx <= -60 || (dx <= -30 && velocity >= 0.35))) {
+    var shouldClose = horizontal && (dx <= -60 || (dx <= -30 && velocity >= 0.35));
+    if (shouldClose) {
+      isTrackingSwipe = false;
+      isHorizontalSwipe = null;
+      swipeCurrentDx = 0;
+      panel.classList.remove('is-swiping');
+      panel.classList.add('is-swipe-closing');
+      panel.style.transform = '';
       openToc(false);
+      var onEnd = function (ev) {
+        if (ev.target !== panel || ev.propertyName !== 'transform') return;
+        panel.removeEventListener('transitionend', onEnd);
+        clearSwipeClosing();
+      };
+      panel.addEventListener('transitionend', onEnd);
+      window.clearTimeout(swipeCloseTimer);
+      swipeCloseTimer = window.setTimeout(function () {
+        panel.removeEventListener('transitionend', onEnd);
+        clearSwipeClosing();
+      }, 260);
+    } else {
+      resetSwipeState();
     }
   });
   panel.addEventListener('touchcancel', function () {
