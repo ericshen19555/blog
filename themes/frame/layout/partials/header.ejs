@@ -10,11 +10,21 @@
           <% } %>
         </a>
       </div>
-      <div id="menu-btn" class="menu-btn" onclick="toggleMenu()">
-        Menu
-      </div>
+      <button id="menu-btn" class="menu-btn" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="site-nav-menu" onclick="toggleMenu()">
+        <span class="menu-btn-label" aria-hidden="true">
+          <span class="menu-char" style="--char-i: 0">M</span><span class="menu-char" style="--char-i: 1">e</span><span class="menu-char" style="--char-i: 2">n</span><span class="menu-char" style="--char-i: 3">u</span>
+        </span>
+        <span class="menu-btn-icon" aria-hidden="true">
+          <svg class="menu-arrow-svg" viewBox="0 0 18 18" width="20" height="20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle class="menu-arrow-ring" cx="9" cy="9" r="7.48" stroke="currentColor" stroke-width="1.04"/>
+            <g class="menu-arrow-glyph">
+              <path d="M9 13.1V5.3M5.6 8.7L9 5.3L12.4 8.7" stroke="currentColor" stroke-width="1.08" stroke-linecap="square" stroke-linejoin="miter"/>
+            </g>
+          </svg>
+        </span>
+      </button>
       <nav class="site-nav">
-        <ul class="menu-list">
+        <ul id="site-nav-menu" class="menu-list">
           <% Object.keys(theme.menu).forEach(key => { %>
             <% if (url_for(theme.menu[key]) + "index.html" == url_for(page.path)) {%>
               <li class="menu-item menu-item-active">
