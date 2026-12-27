@@ -28,7 +28,7 @@ scripts:
 # favicon
 favicon: /小惡魔.jpg
 
-date_format: MMM D, YYYY · hh:mm A
+date_format: MMM DD, YYYY · hh:mm A
 
 # profile
 profile:
