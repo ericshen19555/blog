@@ -10,9 +10,13 @@ document.addEventListener('DOMContentLoaded', function () {
   var pin = toc.querySelector('.toc-pin');
   var entries = Array.prototype.slice.call(toc.querySelectorAll('.toc-entries a'));
   var collapseTimer;
-  var headings = entries.map(function (link) {
-    return document.getElementById(decodeURIComponent(link.getAttribute('href').slice(1)));
-  }).filter(Boolean);
+  var headingToIndex = new Map();
+  entries.forEach(function (link, index) {
+    var href = link.getAttribute('href');
+    if (!href || href.charAt(0) !== '#') return;
+    var heading = document.getElementById(decodeURIComponent(href.slice(1)));
+    if (heading && !headingToIndex.has(heading)) headingToIndex.set(heading, index);
+  });
 
   function setActive(index) {
     entries.forEach(function (item, i) { item.classList.toggle('toc-active', i === index); });
@@ -35,13 +39,16 @@ document.addEventListener('DOMContentLoaded', function () {
   entries.forEach(function (link, index) {
     link.addEventListener('click', function () { setActive(index); });
   });
-  if (window.IntersectionObserver) {
+  if (window.IntersectionObserver && headingToIndex.size > 0) {
     var observer = new IntersectionObserver(function (records) {
       records.forEach(function (record) {
-        if (record.isIntersecting) setActive(headings.indexOf(record.target));
+        if (record.isIntersecting) {
+          var idx = headingToIndex.get(record.target);
+          if (idx !== undefined) setActive(idx);
+        }
       });
     }, { rootMargin: '-15% 0px -70% 0px' });
-    headings.forEach(function (heading) { observer.observe(heading); });
+    headingToIndex.forEach(function (_, heading) { observer.observe(heading); });
   }
   toc.addEventListener('mouseenter', function () {
     cancelCollapse();

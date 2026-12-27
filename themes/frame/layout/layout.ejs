@@ -3,7 +3,7 @@
   <head>
     <%- partial('partials/head') %>
   </head>
-  <% const hasPostToc = is_post() && page.content && toc(page.content); %>
+  <% const hasPostToc = Boolean(is_post() && page.content && toc(page.content, {list_number: false, max_depth: 3}).trim()); %>
   <body<% if (hasPostToc) { %> class="has-post-toc"<% } %> data-image-debug-enabled="<%= env.cmd === 'server' || env.cmd === 's' %>">
     <div class="mask-border">
     </div>
