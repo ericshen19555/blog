@@ -19,7 +19,7 @@ menu:
 stylesheets:
 - /css/style.css
 
-# scripts loaded in the end of the body
+# scripts loaded in the <head> with defer
 scripts:
 - /js/menu.js
 - /js/format.js
