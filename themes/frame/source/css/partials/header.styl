@@ -137,7 +137,7 @@
                     pointer-events auto
                     transition transform var(--duration-base) var(--ease-enter), opacity var(--duration-fast) var(--ease-micro)
 
-                &:not(.is-hover-locked):hover
+                &:hover:where(:not(.is-hover-locked))
                     .menu-arrow-ring
                         transform scale(1.04)
 
