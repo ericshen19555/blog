@@ -1,5 +1,10 @@
 # AGENTS.md
 
+## 工作流與規範 (Workflow & Rules)
+
+- **預設分段 Commit**：完成修改與驗證後，若沒有特別需要使用者先檢查的項目，直接依邏輯拆成乾淨的 Conventional Commits 提交（無需另行詢問；有需要使用者會手動 rebase）。
+- **修改前先查閱踩雷紀錄**：在修改任何與下方「已有紀錄的取捨與雷點」或對應 `docs/` 相關的 scope 之前，先閱讀相關紀錄與檔案內的 inline 註解，避免重踩已知的雷。
+
 ## 相關文件 (Docs)
 
 - `docs/image-loading.md` — 圖片載入與最佳化規範
