@@ -1,0 +1,80 @@
+.cimg-lightbox {
+  font-family: var(--font-main);
+  font-variant-ligatures: none;
+  cursor: default;
+  touch-action: none;
+  transition: display var(--cimg-lightbox-tooltip-duration) allow-discrete, overlay var(--cimg-lightbox-tooltip-duration) allow-discrete;
+}
+.cimg-lightbox .cimg-lightbox-stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  opacity: 0;
+  transform: scale(0.97);
+  transition: opacity var(--duration-exit) var(--ease-exit), transform var(--duration-exit) var(--ease-exit);
+  touch-action: none;
+}
+.cimg-lightbox[open] .cimg-lightbox-stage {
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity var(--duration-base) var(--ease-micro), transform var(--duration-base) var(--ease-enter);
+}
+.cimg-lightbox .cimg-lightbox-image {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  cursor: grab;
+  touch-action: none;
+}
+.cimg-lightbox .cimg-lightbox-image:active {
+  cursor: grabbing;
+}
+.cimg-lightbox .cimg-lightbox-tooltip {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 50%;
+  max-width: 80vw;
+  color: var(--cimg-lightbox-tooltip-color);
+  font-size: var(--cimg-lightbox-tooltip-size);
+  font-weight: var(--cimg-lightbox-tooltip-weight);
+  text-align: center;
+  line-height: 1.45;
+  opacity: 0;
+  transform: translate(-50%, var(--cimg-lightbox-tooltip-offset)) scale(var(--cimg-lightbox-tooltip-scale));
+  transition: opacity var(--cimg-lightbox-tooltip-duration) var(--ease-micro), transform var(--cimg-lightbox-tooltip-duration) var(--ease-enter);
+  pointer-events: none;
+}
+.cimg-lightbox .cimg-lightbox-tooltip.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+.cimg-lightbox .cimg-lightbox-tooltip.is-zoomed {
+  opacity: 0;
+  transform: translate(-50%, var(--cimg-lightbox-tooltip-offset)) scale(var(--cimg-lightbox-tooltip-scale));
+}
+@starting-style {
+  .cimg-lightbox[open] .cimg-lightbox-stage {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  .cimg-lightbox[open] .cimg-lightbox-tooltip.is-visible {
+    opacity: 0;
+    transform: translate(-50%, calc(var(--cimg-lightbox-tooltip-offset) * -1)) scale(var(--cimg-lightbox-tooltip-scale));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cimg-lightbox-stage {
+    transition: none;
+  }
+  .cimg-lightbox-tooltip {
+    transition: none;
+  }
+}

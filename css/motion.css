@@ -1,0 +1,10 @@
+:root {
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-move: cubic-bezier(0.2, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-micro: ease;
+  --duration-fast: 150ms;
+  --duration-exit: 200ms;
+  --duration-base: 240ms;
+  --duration-slow: 300ms;
+}
