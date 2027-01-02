@@ -40,11 +40,6 @@ if (is_archive()){
     <link rel="icon" href="<%- url_for(theme.favicon) %>">
 <% } %>
 
-<%# font %>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300..700;1,300..700&family=Noto+Sans+Mono:wght@300..700&family=Noto+Sans+TC:wght@300;400;500;600;700&display=swap">
-
 <%# css list %>
 <% if (theme.stylesheets !== undefined && theme.stylesheets.length > 0) { %>
     <!-- stylesheets list from _config.yml -->
@@ -52,6 +47,12 @@ if (is_archive()){
     <link rel="stylesheet" href="<%- url_for(url) %>">
     <% }); %>
 <% } %>
+
+<%# font %>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400..700;1,400..700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400..700;1,400..700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap"></noscript>
 
 <%# javascript list %>
 <% if (theme.scripts !== undefined && theme.scripts.length > 0) { %>
