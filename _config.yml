@@ -115,3 +115,14 @@ search:
 # Markdown
 markdown_it_plus:
   typographer: false
+  plugins:
+    - plugin:
+        name: '@iktakahiro/markdown-it-katex'
+        enable: false
+
+# Math (disable hexo-math global stylesheet injectors; rendered via scripts/mathjax_ssr.js)
+math:
+  katex:
+    css: false
+  mathjax:
+    css: false
