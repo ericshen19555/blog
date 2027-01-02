@@ -11,7 +11,7 @@ import { thumbHashToRGBA } from './thumbhash.js';
 
   function renderThumbHash(image) {
     const encodedHash = image.dataset.thumbhash;
-    if (!encodedHash) return;
+    if (!encodedHash || image.closest('.cimg')?.classList.contains('has-full-image')) return;
 
     const cachedSource = thumbHashCache.get(encodedHash);
     if (cachedSource) {
@@ -79,12 +79,30 @@ import { thumbHashToRGBA } from './thumbhash.js';
     previewImages.forEach(renderThumbHash);
   }
 
+  function isInViewport(element) {
+    const rect = element.getBoundingClientRect();
+    return (
+      rect.bottom > 0 &&
+      rect.top < window.innerHeight &&
+      rect.right > 0 &&
+      rect.left < window.innerWidth
+    );
+  }
+
+  function decodeImage(image) {
+    if (typeof image.decode !== 'function') return Promise.resolve();
+    return image.decode().catch(() => {});
+  }
+
   function loadFullImage(container) {
     const image = container.querySelector('.cimg-full');
     if (!image || image.dataset.loading === 'true' || image.dataset.loaded === 'true') return;
 
+    const preview = container.querySelector('.cimg-preview');
+    const animationDisabled =
+      container.dataset.imageAnimation === '0' || prefersReducedMotion.matches;
+
     image.dataset.loading = 'true';
-    image.classList.add('cimg-reveal');
 
     let previewHideTimer;
     const hidePreviewAfterBuffer = () => {
@@ -94,28 +112,66 @@ import { thumbHashToRGBA } from './thumbhash.js';
       }, 120);
     };
 
-    image.addEventListener('load', () => {
+    const showInstant = () => {
       image.dataset.loaded = 'true';
       image.dataset.loading = 'false';
-      if (container.dataset.imageAnimation === '0' || prefersReducedMotion.matches) {
-        image.classList.add('is-loaded');
-        container.classList.add('has-full-image');
-        return;
-      }
+      container.classList.add('is-instant', 'has-full-image');
+      image.classList.add('is-loaded');
+    };
+
+    const showAnimated = () => {
+      image.dataset.loaded = 'true';
+      image.dataset.loading = 'false';
+      image.classList.add('cimg-reveal');
       requestAnimationFrame(() => requestAnimationFrame(() => {
         image.classList.add('is-loaded');
-        image.addEventListener('transitionend', event => {
+        const onTransitionEnd = event => {
           if (event.target === image && event.propertyName === 'opacity') {
+            image.removeEventListener('transitionend', onTransitionEnd);
             hidePreviewAfterBuffer();
           }
-        });
+        };
+        image.addEventListener('transitionend', onTransitionEnd);
         window.setTimeout(hidePreviewAfterBuffer, 650);
       }));
-    }, { once: true });
-    image.addEventListener('error', () => {
+    };
+
+    const onImageLoaded = () => {
+      if (animationDisabled) {
+        showInstant();
+        return;
+      }
+      decodeImage(image).then(() => {
+        if (image.dataset.loaded === 'true') return;
+        const previewVisible = !preview || preview.classList.contains('is-thumbhash-ready');
+        if (!debug && (!isInViewport(container) || !previewVisible)) {
+          showInstant();
+        } else {
+          showAnimated();
+        }
+      });
+    };
+
+    const onImageError = () => {
       image.dataset.loading = 'false';
-    }, { once: true });
+    };
+
+    image.addEventListener('load', onImageLoaded, { once: true });
+    image.addEventListener('error', onImageError, { once: true });
     image.src = image.dataset.src;
+
+    if (image.complete && image.naturalWidth > 0) {
+      image.removeEventListener('load', onImageLoaded);
+      image.removeEventListener('error', onImageError);
+      if (!debug || animationDisabled) {
+        decodeImage(image).then(() => {
+          if (image.dataset.loaded === 'true') return;
+          showInstant();
+        });
+      } else {
+        onImageLoaded();
+      }
+    }
   }
 
   images.forEach(container => {
