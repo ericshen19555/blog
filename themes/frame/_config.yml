@@ -22,7 +22,6 @@ stylesheets:
 # scripts loaded in the <head> with defer
 scripts:
 - /js/menu.js
-- /js/format.js
 - /js/features/content.js
 
 # favicon
