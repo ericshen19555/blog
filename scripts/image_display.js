@@ -49,6 +49,7 @@ function createDisplayImageCache(hexo) {
           typeof entry?.outputPath === 'string' &&
           Number.isFinite(entry.mtimeMs) &&
           Number.isFinite(entry.size) &&
+          isValidContentHash(entry.contentHash) &&
           Array.isArray(entry.owners) &&
           entry.owners.every(isSafeCachePath) &&
           (useOriginal || (typeof entry.cacheFile === 'string' && isSafeCacheFile(entry.cacheFile)));
@@ -70,14 +71,16 @@ function createDisplayImageCache(hexo) {
           }
         }
 
-        cacheEntries.set(source, {
+        const normalized = {
           outputPath: entry.outputPath,
           cacheFile: useOriginal ? null : entry.cacheFile,
           mtimeMs: entry.mtimeMs,
           size: entry.size,
           owners: entry.owners,
           useOriginal
-        });
+        };
+        if (entry.contentHash) normalized.contentHash = entry.contentHash;
+        cacheEntries.set(source, normalized);
       }
       cacheInitialized = true;
     } catch {
@@ -105,8 +108,28 @@ function createDisplayImageCache(hexo) {
     return `${crypto.createHash('sha1').update(source).digest('hex').slice(0, 16)}.webp`;
   }
 
+  function isValidContentHash(value) {
+    return value === undefined || (typeof value === 'string' && /^[a-f0-9]{40}$/.test(value));
+  }
+
+  async function hashFile(filePath) {
+    const contents = await fs.readFile(filePath);
+    return crypto.createHash('sha1').update(contents).digest('hex');
+  }
+
   function hasSameSource(entry, stats) {
     return entry && entry.mtimeMs === stats.mtimeMs && entry.size === stats.size;
+  }
+
+  async function matchesSource(entry, filePath, stats) {
+    if (!entry) return false;
+    if (hasSameSource(entry, stats)) return true;
+    if (entry.size !== stats.size || !entry.contentHash) return false;
+    const digest = await hashFile(filePath);
+    if (digest !== entry.contentHash) return false;
+    entry.mtimeMs = stats.mtimeMs;
+    cacheDirty = true;
+    return true;
   }
 
   function addOwner(source, ownerPath) {
@@ -140,7 +163,7 @@ function createDisplayImageCache(hexo) {
     if (hasSameSource(inMemory, stats)) return inMemory.promise;
 
     const persisted = cacheEntries.get(source);
-    if (hasSameSource(persisted, stats)) {
+    if (await matchesSource(persisted, absolutePath, stats)) {
       const result = persisted.useOriginal ? null : persisted.outputPath;
       const promise = Promise.resolve(result);
       displayCache.set(absolutePath, { mtimeMs: stats.mtimeMs, size: stats.size, promise });
@@ -165,13 +188,17 @@ function createDisplayImageCache(hexo) {
   }
 
   async function createDisplayImage(absolutePath, source, stats, outputPath) {
-    const metadata = await sharp(absolutePath).metadata();
+    const [metadata, contentHash] = await Promise.all([
+      sharp(absolutePath).metadata(),
+      hashFile(absolutePath)
+    ]);
     if ((metadata.pages || 1) > 1) {
       return {
         outputPath,
         cacheFile: null,
         mtimeMs: stats.mtimeMs,
         size: stats.size,
+        contentHash,
         owners: [],
         useOriginal: true
       };
@@ -189,6 +216,7 @@ function createDisplayImageCache(hexo) {
         cacheFile: null,
         mtimeMs: stats.mtimeMs,
         size: stats.size,
+        contentHash,
         owners: [],
         useOriginal: true
       };
@@ -212,6 +240,7 @@ function createDisplayImageCache(hexo) {
       cacheFile: fileName,
       mtimeMs: stats.mtimeMs,
       size: stats.size,
+      contentHash,
       owners: [],
       useOriginal: false
     };
@@ -281,7 +310,7 @@ function createDisplayImageCache(hexo) {
         continue;
       }
 
-      if (!hasSameSource(entry, stats)) {
+      if (!(await matchesSource(entry, sourcePath, stats))) {
         invalidateOwnerPosts(entry.owners, postsBySource);
         if (entry.cacheFile) {
           await fs.rm(path.join(CACHE_DIR, entry.cacheFile), { force: true }).catch(() => {});

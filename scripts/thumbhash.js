@@ -1,3 +1,4 @@
+const crypto = require('node:crypto');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const sharp = require('sharp');
@@ -43,6 +44,7 @@ function createThumbHashCache(hexo) {
           /^[A-Za-z0-9+/]+={0,2}$/.test(entry.hash) &&
           Number.isFinite(entry.mtimeMs) &&
           Number.isFinite(entry.size) &&
+          isValidContentHash(entry.contentHash) &&
           Array.isArray(entry.owners) &&
           entry.owners.every(isSafeCachePath);
         if (!validEntry) {
@@ -51,12 +53,14 @@ function createThumbHashCache(hexo) {
           return;
         }
 
-        cacheEntries.set(source, {
+        const normalized = {
           hash: entry.hash,
           mtimeMs: entry.mtimeMs,
           size: entry.size,
           owners: entry.owners
-        });
+        };
+        if (entry.contentHash) normalized.contentHash = entry.contentHash;
+        cacheEntries.set(source, normalized);
       }
       cacheInitialized = true;
     } catch {
@@ -76,8 +80,28 @@ function createThumbHashCache(hexo) {
       !source.split('/').includes('..');
   }
 
+  function isValidContentHash(value) {
+    return value === undefined || (typeof value === 'string' && /^[a-f0-9]{40}$/.test(value));
+  }
+
+  async function hashFile(filePath) {
+    const contents = await fs.readFile(filePath);
+    return crypto.createHash('sha1').update(contents).digest('hex');
+  }
+
   function hasSameSource(entry, stats) {
     return entry && entry.mtimeMs === stats.mtimeMs && entry.size === stats.size;
+  }
+
+  async function matchesSource(entry, filePath, stats) {
+    if (!entry) return false;
+    if (hasSameSource(entry, stats)) return true;
+    if (entry.size !== stats.size || !entry.contentHash) return false;
+    const digest = await hashFile(filePath);
+    if (digest !== entry.contentHash) return false;
+    entry.mtimeMs = stats.mtimeMs;
+    cacheDirty = true;
+    return true;
   }
 
   function addOwner(source, ownerPath) {
@@ -111,18 +135,22 @@ function createThumbHashCache(hexo) {
     if (hasSameSource(inMemory, stats)) return inMemory.promise;
 
     const persisted = cacheEntries.get(source);
-    if (hasSameSource(persisted, stats)) {
+    if (await matchesSource(persisted, absolutePath, stats)) {
       const promise = Promise.resolve(persisted.hash);
       hashCache.set(absolutePath, { mtimeMs: stats.mtimeMs, size: stats.size, promise });
       return promise;
     }
 
-    const promise = createThumbHash(absolutePath).then(hash => {
+    const promise = Promise.all([
+      createThumbHash(absolutePath),
+      hashFile(absolutePath)
+    ]).then(([hash, contentHash]) => {
       if (hashCache.get(absolutePath)?.promise === promise) {
         cacheEntries.set(source, {
           hash,
           mtimeMs: stats.mtimeMs,
           size: stats.size,
+          contentHash,
           owners: [...(ownersBySource.get(source) || [])]
         });
         cacheDirty = true;
@@ -171,7 +199,7 @@ function createThumbHashCache(hexo) {
         continue;
       }
 
-      if (!hasSameSource(entry, stats)) {
+      if (!(await matchesSource(entry, sourcePath, stats))) {
         invalidateOwnerPosts(source, entry.owners, postsBySource);
         cacheEntries.delete(source);
         ownersBySource.delete(source);

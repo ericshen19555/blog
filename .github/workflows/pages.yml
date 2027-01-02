@@ -26,6 +26,13 @@ jobs:
           key: ${{ runner.OS }}-npm-cache
           restore-keys: |
             ${{ runner.OS }}-npm-cache
+      - name: Cache Hexo build artifacts
+        uses: actions/cache@v4
+        with:
+          path: .cache
+          key: ${{ runner.OS }}-blog-cache-${{ hashFiles('source/_posts/**', 'scripts/thumbhash.js', 'scripts/image_display.js', 'scripts/mathjax_ssr.js') }}
+          restore-keys: |
+            ${{ runner.OS }}-blog-cache-
       - name: Install Dependencies
         run: npm install
       - name: Build
