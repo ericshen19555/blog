@@ -1,8 +1,8 @@
 # Article image loading
 
-Each `{% cimg %}` tag embeds a compact ThumbHash computed from its original image during Hexo rendering. The hash travels in the article HTML and is decoded in the browser into the same preview layer; no separate preview request is needed. The original image stays unchanged, and ordinary Markdown images do not use this behavior.
+Each `{% cimg %}` tag embeds a compact ThumbHash computed from its original image during Hexo rendering and serves a cached WebP display variant (max width 1440px, quality 82) for inline scrolling. The hash travels in the article HTML and is decoded in the browser into the same preview layer; no separate preview request is needed. Generated WebP display variants live under `.cache/images/` with metadata in `.cache/image_display.json`, matching the ThumbHash cache lifecycle (`mtimeMs` + `size` invalidation and post-owner tracking), and are emitted to `public/` during generation. Animated images or cases where WebP is not smaller fall back to the original image automatically. Ordinary Markdown images do not use this behavior.
 
-ThumbHash input is rotated to its display orientation and resized to at most 100×100 pixels before encoding. Hashes are persisted in `.cache/thumbhash.json` and reused across Hexo restarts while the source image modification time and size remain unchanged. Hashes are generated on demand for `{% cimg %}` images, and cache updates are written after generation completes. The cache tracks which posts use each image so Hexo rerenders affected posts when an image changes, including while the local server is running. A cold or invalid cache triggers one full post render to populate those relationships. The image frame still uses the source image's oriented dimensions, so the preview and original occupy the same space while the original loads.
+ThumbHash input is rotated to its display orientation and resized to at most 100×100 pixels before encoding. Hashes are persisted in `.cache/thumbhash.json` and reused across Hexo restarts while the source image modification time and size remain unchanged. Hashes are generated on demand for `{% cimg %}` images, and cache updates are written after generation completes. The cache tracks which posts use each image so Hexo rerenders affected posts when an image changes, including while the local server is running. A cold or invalid cache triggers one full post render to populate those relationships. The image frame still uses the source image's oriented dimensions, so the preview, display variant, and original occupy the same space while loading.
 
 ## Animation and debug mode
 
@@ -16,7 +16,7 @@ Set `animation=0` on an individual `{% cimg %}` tag to disable the preview-to-or
 
 ## Image lightbox
 
-Click a `{% cimg %}` image to open it. Use the mouse wheel to zoom around the pointer, drag to move, or use two fingers to zoom and one finger to move on touch screens. Press Escape or click outside the image to close it. Zoom ranges from `1x` to `8x`.
+Click a `{% cimg %}` image to open it (loading the full original image via `data-original-src` on demand). Use the mouse wheel to zoom around the pointer, drag to move, or use two fingers to zoom and one finger to move on touch screens. Press Escape or click outside the image to close it. Zoom ranges from `1x` to `8x`.
 
 Tune the keep-visible area and tooltip appearance in `themes/frame/source/css/partials/popup.styl` under `:root`:
 

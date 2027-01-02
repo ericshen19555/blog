@@ -161,8 +161,8 @@
     returnFocus = container;
     image.alt = container.dataset.imageAlt || '';
     tooltip.textContent = image.alt;
-    image.src = fullImage.currentSrc || fullImage.src || fullImage.dataset.src;
-    if (!image.src && fullImage.dataset.src) image.src = fullImage.dataset.src;
+    const originalSrc = fullImage.dataset.originalSrc || fullImage.currentSrc || fullImage.src || fullImage.dataset.src;
+    image.src = originalSrc;
     image.onload = () => {
       fitImage();
       image.onload = null;

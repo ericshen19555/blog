@@ -1,7 +1,9 @@
 const sharp = require('sharp');
 const { url_for } = require('hexo-util');
 const createThumbHashCache = require('./thumbhash');
+const createDisplayImageCache = require('./image_display');
 const { getThumbHash } = createThumbHashCache(hexo);
+const { getDisplayImage } = createDisplayImageCache(hexo);
 
 function escapeAttribute(value) {
   return String(value)
@@ -65,12 +67,16 @@ hexo.extend.tag.register('cimg', async function(args) {
   const displayWidth = isRotated ? dimensions.height : dimensions.width;
   const displayHeight = isRotated ? dimensions.width : dimensions.height;
   const imageUrl = url_for.call(hexo, asset.path);
-  const thumbHash = await getThumbHash(asset.source, this.full_source);
+  const [thumbHash, displayPath] = await Promise.all([
+    getThumbHash(asset.source, this.full_source),
+    getDisplayImage(asset, this.full_source)
+  ]);
+  const displayUrl = displayPath ? url_for.call(hexo, displayPath) : imageUrl;
   const ratio = displayWidth && displayHeight
     ? `${displayWidth} / ${displayHeight}`
     : 'auto';
   const safeAlt = escapeAttribute(alt);
 
   const animate = animation === '0' ? '0' : '1';
-  return `<span class="cimg" title="${safeAlt}" style="width:${escapeAttribute(width)};aspect-ratio:${ratio};margin-top:${escapeAttribute(marginTop)}" data-image-alt="${safeAlt}" data-image-animation="${animate}"><img class="cimg-preview" data-thumbhash="${thumbHash}" alt="${safeAlt}" title="${safeAlt}" decoding="async" width="${displayWidth || ''}" height="${displayHeight || ''}"><img class="cimg-full" data-src="${imageUrl}" alt="" title="${safeAlt}" aria-hidden="true" decoding="async" width="${displayWidth || ''}" height="${displayHeight || ''}"></span>`;
+  return `<span class="cimg" title="${safeAlt}" style="width:${escapeAttribute(width)};aspect-ratio:${ratio};margin-top:${escapeAttribute(marginTop)}" data-image-alt="${safeAlt}" data-image-animation="${animate}"><img class="cimg-preview" data-thumbhash="${thumbHash}" alt="${safeAlt}" title="${safeAlt}" decoding="async" width="${displayWidth || ''}" height="${displayHeight || ''}"><img class="cimg-full" data-src="${displayUrl}" data-original-src="${imageUrl}" alt="" title="${safeAlt}" aria-hidden="true" decoding="async" width="${displayWidth || ''}" height="${displayHeight || ''}"></span>`;
 }, { async: true });
